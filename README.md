@@ -146,6 +146,8 @@ Catálogo = `servicios`; "mis-registros" = `solicitudes` del cliente.
 | POST | /client/sync-guest-data | Token | Sincronizar favoritos y apartados de invitado; no modifica el carrito del frontend |
 | POST | /pedidos | Token | Crear pedido usando `productos: [{catalogo_id, cantidad}]` |
 | GET | /pedidos/usuario/{id} | Token | Listar pedidos propios (otro usuario: 403) |
+| POST | /pagos/procesar | Token | Procesar un pago del pedido; monto y usuario se calculan desde el servidor |
+| GET | /pagos/usuario/{id} | Token | Historial de pagos propios (otro usuario: 403) |
 | GET/POST | /apartados/usuario/{id} | Token | Listar/crear apartados del usuario autenticado |
 | POST | /apartados | Token | Crear apartado |
 | PATCH | /apartados/{id}/cancelar | Token | Cancelar apartado propio |
@@ -154,7 +156,7 @@ Catálogo = `servicios`; "mis-registros" = `solicitudes` del cliente.
 | GET/POST/DELETE | /client/favoritos[/{id}] | Token | Listar, agregar idempotentemente y quitar favoritos propios |
 
 Ejemplo de creación: `POST /client/mis-registros` con `{"observaciones":"...","servicios":[{"id_servicio":1,"cantidad":2}]}`.
-Los pedidos reciben `productos: [{catalogo_id, cantidad}]` y opcionalmente `observaciones`/`payment_method`; `pedido_detalles` contiene los precios fijados por el servidor. Apartados reciben `catalogo_id`, `cantidad`, `fecha_limite` y `observaciones`; reservaciones reciben `catalogo_id`, `fecha` (YYYY-MM-DD), `hora` (HH:mm) y `observaciones`. Pedidos, apartados y reservaciones comparten `payment_method`, `payment_status`, `paid_at`, `bank_reference` y `transaction_confirmation`; pagos nuevos empiezan con `payment_status: "pendiente_pago"`, sin fecha, referencia ni confirmación. El endpoint `/client/sync-guest-data` recibe `favoritos: [{id, ...}]` y/o `apartados: [{id, cantidad, ...}]`; es idempotente y no sincroniza ni modifica el carrito del frontend.
+Los pedidos reciben `productos: [{catalogo_id, cantidad}]` y opcionalmente `observaciones`/`payment_method` (`tarjeta`, `paypal` o `transferencia`); `pedido_detalles` contiene los precios fijados por el servidor. Los pagos se envían a `POST /pagos/procesar` con `pedido_id`, `metodo_pago` y, para el sandbox, `datos_pago.token` (`test_success`, `test_insufficient_funds`, `test_declined` o `test_gateway_error`). El monto, propietario y folio de transacción los determina Laravel. `GET /pagos/usuario/{id}` devuelve el historial propio. El sandbox local se configura con `PAYMENT_GATEWAY_PROVIDER=stripe_sandbox` sin `STRIPE_SECRET_KEY`; al configurar la clave secreta, Laravel llama a Stripe PaymentIntents y acepta un `payment_method_id` de Stripe (nunca datos crudos de tarjeta). Apartados reciben `catalogo_id`, `cantidad`, `fecha_limite` y `observaciones`; reservaciones reciben `catalogo_id`, `fecha` (YYYY-MM-DD), `hora` (HH:mm) y `observaciones`. Pedidos, apartados y reservaciones comparten `payment_method`, `payment_status`, `paid_at`, `bank_reference` y `transaction_confirmation`; pagos nuevos empiezan con `payment_status: "pendiente_pago"`, sin fecha, referencia ni confirmación. El endpoint `/client/sync-guest-data` recibe `favoritos: [{id, ...}]` y/o `apartados: [{id, cantidad, ...}]`; es idempotente y no sincroniza ni modifica el carrito del frontend.
 Clientes de prueba del seeder: `clienteA@civicamap.test` y `clienteB@civicamap.test` (contraseña `password123`).
 La colección de Postman está en `postman/CivicaMap_ClientAPI.postman_collection.json`.
 Descripción del mecanismo y cuestionario: `docs/MECANISMO_Y_CUESTIONARIO.md`.

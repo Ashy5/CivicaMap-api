@@ -22,7 +22,7 @@ class CreatePedidoRequest extends FormRequest
             ],
             'productos.*.cantidad' => 'required|integer|min:1|max:100',
             'observaciones' => 'nullable|string|max:1000',
-            'payment_method' => 'nullable|string|max:50',
+            'payment_method' => ['nullable', Rule::in(['tarjeta', 'paypal', 'transferencia'])],
         ];
     }
 }

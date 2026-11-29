@@ -35,4 +35,9 @@ return [
         ],
     ],
 
+    'payments' => [
+        'provider' => env('PAYMENT_GATEWAY_PROVIDER', 'stripe_sandbox'),
+        'stripe_secret' => env('STRIPE_SECRET_KEY'),
+    ],
+
 ];

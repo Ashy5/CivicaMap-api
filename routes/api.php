@@ -9,6 +9,7 @@ use App\Http\Controllers\Api\V1\Client\ClientAuthController;
 use App\Http\Controllers\Api\V1\Client\ClientCatalogoController;
 use App\Http\Controllers\Api\V1\Client\ClientFavoritoController;
 use App\Http\Controllers\Api\V1\Client\ClientGuestDataSyncController;
+use App\Http\Controllers\Api\V1\Client\ClientPagoController;
 use App\Http\Controllers\Api\V1\Client\ClientPedidoController;
 use App\Http\Controllers\Api\V1\Client\ClientPerfilController;
 use App\Http\Controllers\Api\V1\Client\ClientReservacionController;
@@ -76,6 +77,8 @@ Route::prefix('v1')->group(function () {
 
     // Transacciones y consultas por usuario: siempre se valida la propiedad del token.
     Route::middleware('auth:sanctum')->group(function () {
+        Route::post('pagos/procesar', [ClientPagoController::class, 'procesar']);
+        Route::get('pagos/usuario/{id}', [ClientPagoController::class, 'historial']);
         Route::post('pedidos', [ClientPedidoController::class, 'store']);
         Route::get('pedidos/usuario/{id}', [ClientPedidoController::class, 'indexForUser']);
 
