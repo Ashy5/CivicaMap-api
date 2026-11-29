@@ -59,9 +59,39 @@ Sin token válido responden **401**; con un token válido que no es de administr
 | GET/POST | /admin/categorias, /admin/reportes, /admin/evidencias | Token admin | Consultar colección / crear (evidencias: multipart con `archivo`) |
 | GET/PUT/PATCH/DELETE | /admin/{recurso}/{id} | Token admin | Consultar / reemplazar / actualizar parcialmente / eliminar |
 | POST   | /admin/evidencias/{id}/imagen    | Token admin | Reemplazar la imagen (multipart, campo `archivo`) |
+| GET/POST | /admin/servicios | Token admin | Consultar todos los servicios / agregar uno al catálogo |
+| PATCH | /admin/servicios/{id} | Token admin | Editar nombre, descripción, tipo/sección, precio (`costo`) o disponibilidad (`estado`) |
 
 Encabezado requerido en las rutas protegidas: `Authorization: Bearer <token>` (más `Accept: application/json`).
 Administrador de prueba del seeder: `admin@civicamap.test` / `password123`.
+
+### Roles de personal y acceso limitado por categoría
+
+Después de actualizar el código, aplica la migración y agrega las categorías sin volver a sembrar reportes de ejemplo:
+
+```bash
+php artisan migrate
+php artisan db:seed --class=CategoriaReporteSeeder
+```
+
+La migración crea `rol_categoria`. El seeder es idempotente y agrega las categorías `Pelea vecinal` y `Jardinería` (además de asegurar las categorías base); no crea usuarios ni reportes.
+
+| Método | Endpoint | Acceso | Descripción |
+|--------|----------|--------|-------------|
+| GET | `/admin/roles` | Token admin | Lista los roles de personal, sus categorías e integrantes |
+| POST | `/admin/roles` | Token admin | Crea un rol con `nombre`, `descripcion` y al menos una categoría (`categorias: [id, ...]`) |
+| PATCH / DELETE | `/admin/roles/{id}` | Token admin | Actualiza o elimina un rol de personal; roles `Administrador` y `Cliente` están reservados |
+| GET | `/admin/usuarios` | Token admin | Lista cuentas existentes que pueden agregarse (excluye administradores) |
+| POST | `/admin/roles/{id}/usuarios` | Token admin | Agrega un usuario existente usando `id_usuario` |
+| DELETE | `/admin/roles/{id}/usuarios/{idUsuario}` | Token admin | Quita a un usuario del rol |
+| POST | `/staff/login` | Público, throttle 10/min | Inicia sesión de personal; emite token Sanctum con habilidad `staff` |
+| GET | `/staff/perfil` | Token staff | Devuelve roles y categorías vigentes |
+| GET | `/staff/reportes`, `/staff/reportes/{id}` | Token staff | Solo lectura; lista y detalle se filtran en servidor por las categorías del personal |
+| POST | `/staff/logout` | Token staff | Revoca el token actual |
+
+El personal inicia sesión desde `#/personal/login`; sus reportes aparecen en `#/personal/reportes`. No se exponen rutas de escritura para el personal. Sus tokens no tienen la habilidad `admin`, y los roles de sistema no se pueden administrar desde el panel de roles.
+
+El catálogo público de servicios en `/client/catalogo` solo incluye servicios con `estado=true`. Los apartados públicos se derivan de los valores `tipo` de los servicios activos; desactivar un servicio lo oculta sin eliminar el historial de solicitudes.
 
 > **PUT/PATCH con archivos:** PHP no procesa `multipart/form-data` en PUT/PATCH. Para cambiar la imagen use
 > `POST /admin/evidencias/{id}/imagen`.

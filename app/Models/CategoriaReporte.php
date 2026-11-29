@@ -30,4 +30,14 @@ class CategoriaReporte extends Model
             'id_categoria'
         );
     }
+
+    public function roles()
+    {
+        return $this->belongsToMany(
+            Rol::class,
+            'rol_categoria',
+            'id_categoria',
+            'id_rol'
+        );
+    }
 }

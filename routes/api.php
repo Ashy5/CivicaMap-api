@@ -1,6 +1,8 @@
 <?php
 
 use App\Http\Controllers\Api\V1\Admin\AdminAuthController;
+use App\Http\Controllers\Api\V1\Admin\RolController;
+use App\Http\Controllers\Api\V1\Admin\ServicioAdminController;
 use App\Http\Controllers\Api\V1\CategoriaReporteController;
 use App\Http\Controllers\Api\V1\Client\ClientAuthController;
 use App\Http\Controllers\Api\V1\Client\ClientCatalogoController;
@@ -8,6 +10,7 @@ use App\Http\Controllers\Api\V1\Client\ClientPerfilController;
 use App\Http\Controllers\Api\V1\Client\ClientSolicitudController;
 use App\Http\Controllers\Api\V1\EvidenciaController;
 use App\Http\Controllers\Api\V1\ReporteController;
+use App\Http\Controllers\Api\V1\Staff\PersonalController;
 use Illuminate\Support\Facades\Route;
 
 // Laravel agrega automáticamente el prefijo /api, por lo que las rutas quedan en /api/v1/...
@@ -18,8 +21,8 @@ Route::prefix('v1')->group(function () {
         return response()->json([
             'success' => true,
             'message' => 'La API de CivicaMap está funcionando.',
-            'data'    => null,
-            'errors'  => null,
+            'data' => null,
+            'errors' => null,
         ]);
     });
 
@@ -57,6 +60,9 @@ Route::prefix('v1')->group(function () {
             Route::apiResource('categorias', CategoriaReporteController::class)->parameters(['categorias' => 'id']);
             Route::apiResource('reportes', ReporteController::class)->parameters(['reportes' => 'id']);
             Route::apiResource('evidencias', EvidenciaController::class)->parameters(['evidencias' => 'id']);
+            Route::apiResource('servicios', ServicioAdminController::class)
+                ->parameters(['servicios' => 'id'])
+                ->only(['index', 'store', 'update']);
 
             // Reemplazar la imagen de una evidencia (multipart/form-data)
             Route::post('evidencias/{id}/imagen', [EvidenciaController::class, 'reemplazarImagen']);
@@ -88,5 +94,30 @@ Route::prefix('v1')->group(function () {
             Route::match(['put', 'patch'], 'mis-registros/{id}', [ClientSolicitudController::class, 'update']);
             Route::delete('mis-registros/{id}', [ClientSolicitudController::class, 'destroy']);
         });
+    });
+
+    // ------------------------------------------------------------------
+    // Área de personal: lectura limitada a las categorías de sus roles
+    // ------------------------------------------------------------------
+    Route::prefix('staff')->group(function () {
+        Route::post('login', [PersonalController::class, 'login'])->middleware('throttle:10,1');
+
+        Route::middleware(['auth:sanctum', 'abilities:staff'])->group(function () {
+            Route::post('logout', [PersonalController::class, 'logout']);
+            Route::get('perfil', [PersonalController::class, 'perfil']);
+            Route::get('reportes', [PersonalController::class, 'reportes']);
+            Route::get('reportes/{id}', [PersonalController::class, 'reporte']);
+        });
+    });
+
+    // Gestión de roles y personal, exclusiva para tokens administrativos
+    Route::prefix('admin')->middleware(['auth:sanctum', 'abilities:admin'])->group(function () {
+        Route::get('roles', [RolController::class, 'index']);
+        Route::post('roles', [RolController::class, 'store']);
+        Route::patch('roles/{id}', [RolController::class, 'update']);
+        Route::delete('roles/{id}', [RolController::class, 'destroy']);
+        Route::get('usuarios', [RolController::class, 'usuarios']);
+        Route::post('roles/{id}/usuarios', [RolController::class, 'agregarUsuario']);
+        Route::delete('roles/{id}/usuarios/{idUsuario}', [RolController::class, 'quitarUsuario']);
     });
 });

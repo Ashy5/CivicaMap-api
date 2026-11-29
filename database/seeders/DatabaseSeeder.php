@@ -32,10 +32,10 @@ class DatabaseSeeder extends Seeder
         $admin = Usuario::firstOrCreate(
             ['correo' => 'admin@civicamap.test'],
             [
-                'nombre'         => 'Administrador CivicaMap',
-                'password'       => 'password123', // el cast "hashed" lo cifra
+                'nombre' => 'Administrador CivicaMap',
+                'password' => 'password123', // el cast "hashed" lo cifra
                 'fecha_registro' => now(),
-                'estado'         => true,
+                'estado' => true,
             ]
         );
         $admin->roles()->syncWithoutDetaching([$rolAdmin->id_rol]);
@@ -45,10 +45,10 @@ class DatabaseSeeder extends Seeder
             $cliente = Usuario::firstOrCreate(
                 ['correo' => "cliente{$letra}@civicamap.test"],
                 [
-                    'nombre'         => "Cliente {$letra}",
-                    'password'       => 'password123', // el cast "hashed" lo cifra
+                    'nombre' => "Cliente {$letra}",
+                    'password' => 'password123', // el cast "hashed" lo cifra
                     'fecha_registro' => now(),
-                    'estado'         => true,
+                    'estado' => true,
                 ]
             );
             $cliente->roles()->syncWithoutDetaching([$rolCliente->id_rol]);
@@ -69,24 +69,21 @@ class DatabaseSeeder extends Seeder
         }
 
         // Categorías y un reporte de ejemplo (API administrativa de la actividad 4.2)
-        $categorias = [];
-        foreach (['Baches', 'Alumbrado público', 'Fugas de agua'] as $nombre) {
-            $categorias[] = CategoriaReporte::firstOrCreate(
-                ['nombre' => $nombre],
-                ['descripcion' => "Reportes de {$nombre}", 'estado' => true]
-            );
-        }
+        $this->call(CategoriaReporteSeeder::class);
+        $categorias = collect(['Baches', 'Alumbrado público', 'Fugas de agua', 'Pelea vecinal', 'Jardinería'])
+            ->map(fn ($nombre) => CategoriaReporte::where('nombre', $nombre)->firstOrFail())
+            ->all();
 
         if (Reporte::count() === 0) {
             Reporte::create([
-                'id_usuario'     => $clientes['A']->id_usuario,
-                'id_categoria'   => $categorias[0]->id_categoria,
-                'descripcion'    => 'Bache grande en la esquina de la avenida principal.',
-                'latitud_aprox'  => 20.6596988,
+                'id_usuario' => $clientes['A']->id_usuario,
+                'id_categoria' => $categorias[0]->id_categoria,
+                'descripcion' => 'Bache grande en la esquina de la avenida principal.',
+                'latitud_aprox' => 20.6596988,
                 'longitud_aprox' => -103.3496092,
-                'fecha_reporte'  => now(),
-                'estado'         => 'pendiente',
-                'anonimizado'    => false,
+                'fecha_reporte' => now(),
+                'estado' => 'pendiente',
+                'anonimizado' => false,
             ]);
         }
     }

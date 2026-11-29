@@ -41,7 +41,14 @@ class Usuario extends Authenticatable
 
     public function esAdministrador(): bool
     {
-        return $this->roles()->where('nombre', 'Administrador')->exists();
+        return $this->roles()->where('nombre', Rol::ADMINISTRADOR)->exists();
+    }
+
+    public function rolesPersonal()
+    {
+        return $this->roles()
+            ->whereNotIn('roles.nombre', [Rol::ADMINISTRADOR, Rol::CLIENTE])
+            ->whereHas('categorias');
     }
 
     public function roles()
