@@ -106,6 +106,26 @@ class Usuario extends Authenticatable
         );
     }
 
+    public function pedidos()
+    {
+        return $this->hasMany(Pedido::class, 'user_id', 'id_usuario');
+    }
+
+    public function apartados()
+    {
+        return $this->hasMany(Apartado::class, 'user_id', 'id_usuario');
+    }
+
+    public function reservaciones()
+    {
+        return $this->hasMany(Reservacion::class, 'user_id', 'id_usuario');
+    }
+
+    public function favoritos()
+    {
+        return $this->hasMany(Favorito::class, 'user_id', 'id_usuario');
+    }
+
     public function logs()
     {
         return $this->hasMany(

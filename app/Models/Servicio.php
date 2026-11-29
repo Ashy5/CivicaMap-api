@@ -38,7 +38,7 @@ class Servicio extends Model
             'id_servicio'
         );
     }
-    
+
     public function listaDeseos()
     {
         return $this->hasMany(
@@ -55,5 +55,25 @@ class Servicio extends Model
             'id_servicio',
             'id_servicio'
         );
+    }
+
+    public function pedidoDetalles()
+    {
+        return $this->hasMany(PedidoDetalle::class, 'catalogo_id', 'id_servicio');
+    }
+
+    public function apartados()
+    {
+        return $this->hasMany(Apartado::class, 'catalogo_id', 'id_servicio');
+    }
+
+    public function reservaciones()
+    {
+        return $this->hasMany(Reservacion::class, 'catalogo_id', 'id_servicio');
+    }
+
+    public function favoritos()
+    {
+        return $this->hasMany(Favorito::class, 'catalogo_id', 'id_servicio');
     }
 }

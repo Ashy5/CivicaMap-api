@@ -4,9 +4,14 @@ use App\Http\Controllers\Api\V1\Admin\AdminAuthController;
 use App\Http\Controllers\Api\V1\Admin\RolController;
 use App\Http\Controllers\Api\V1\Admin\ServicioAdminController;
 use App\Http\Controllers\Api\V1\CategoriaReporteController;
+use App\Http\Controllers\Api\V1\Client\ClientApartadoController;
 use App\Http\Controllers\Api\V1\Client\ClientAuthController;
 use App\Http\Controllers\Api\V1\Client\ClientCatalogoController;
+use App\Http\Controllers\Api\V1\Client\ClientFavoritoController;
+use App\Http\Controllers\Api\V1\Client\ClientGuestDataSyncController;
+use App\Http\Controllers\Api\V1\Client\ClientPedidoController;
 use App\Http\Controllers\Api\V1\Client\ClientPerfilController;
+use App\Http\Controllers\Api\V1\Client\ClientReservacionController;
 use App\Http\Controllers\Api\V1\Client\ClientSolicitudController;
 use App\Http\Controllers\Api\V1\EvidenciaController;
 use App\Http\Controllers\Api\V1\ReporteController;
@@ -69,6 +74,21 @@ Route::prefix('v1')->group(function () {
         });
     });
 
+    // Transacciones y consultas por usuario: siempre se valida la propiedad del token.
+    Route::middleware('auth:sanctum')->group(function () {
+        Route::post('pedidos', [ClientPedidoController::class, 'store']);
+        Route::get('pedidos/usuario/{id}', [ClientPedidoController::class, 'indexForUser']);
+
+        Route::get('apartados/usuario/{id}', [ClientApartadoController::class, 'indexForUser']);
+        Route::post('apartados/usuario/{id}', [ClientApartadoController::class, 'storeForUser']);
+        Route::post('apartados', [ClientApartadoController::class, 'store']);
+        Route::patch('apartados/{id}/cancelar', [ClientApartadoController::class, 'cancel']);
+
+        Route::get('reservaciones/usuario/{id}', [ClientReservacionController::class, 'indexForUser']);
+        Route::post('reservaciones/usuario/{id}', [ClientReservacionController::class, 'storeForUser']);
+        Route::post('reservaciones', [ClientReservacionController::class, 'store']);
+    });
+
     // ------------------------------------------------------------------
     // Área del cliente: /api/v1/client/...
     // ------------------------------------------------------------------
@@ -84,6 +104,12 @@ Route::prefix('v1')->group(function () {
         // Privadas: requieren Bearer token de Sanctum
         Route::middleware('auth:sanctum')->group(function () {
             Route::post('logout', [ClientAuthController::class, 'logout']);
+
+            Route::post('sync-guest-data', [ClientGuestDataSyncController::class, 'store']);
+
+            Route::get('favoritos', [ClientFavoritoController::class, 'index']);
+            Route::post('favoritos', [ClientFavoritoController::class, 'store']);
+            Route::delete('favoritos/{id}', [ClientFavoritoController::class, 'destroy']);
 
             Route::get('perfil', [ClientPerfilController::class, 'show']);
             Route::match(['put', 'patch'], 'perfil', [ClientPerfilController::class, 'update']);

@@ -143,8 +143,18 @@ Catálogo = `servicios`; "mis-registros" = `solicitudes` del cliente.
 | GET/PUT/PATCH | /client/perfil                | Token    | Perfil del cliente autenticado |
 | GET/POST  | /client/mis-registros             | Token    | Listar propios / crear (el dueño sale del token) |
 | GET/PUT/PATCH/DELETE | /client/mis-registros/{id} | Token | Ver / modificar / cancelar solo si es propio (403 si no) |
+| POST | /client/sync-guest-data | Token | Sincronizar favoritos y apartados de invitado; no modifica el carrito del frontend |
+| POST | /pedidos | Token | Crear pedido usando `productos: [{catalogo_id, cantidad}]` |
+| GET | /pedidos/usuario/{id} | Token | Listar pedidos propios (otro usuario: 403) |
+| GET/POST | /apartados/usuario/{id} | Token | Listar/crear apartados del usuario autenticado |
+| POST | /apartados | Token | Crear apartado |
+| PATCH | /apartados/{id}/cancelar | Token | Cancelar apartado propio |
+| GET/POST | /reservaciones/usuario/{id} | Token | Listar/crear reservaciones del usuario autenticado |
+| POST | /reservaciones | Token | Crear reservación; horario ocupado devuelve 409 |
+| GET/POST/DELETE | /client/favoritos[/{id}] | Token | Listar, agregar idempotentemente y quitar favoritos propios |
 
 Ejemplo de creación: `POST /client/mis-registros` con `{"observaciones":"...","servicios":[{"id_servicio":1,"cantidad":2}]}`.
+Los pedidos reciben `productos: [{catalogo_id, cantidad}]` y opcionalmente `observaciones`/`payment_method`; `pedido_detalles` contiene los precios fijados por el servidor. Apartados reciben `catalogo_id`, `cantidad`, `fecha_limite` y `observaciones`; reservaciones reciben `catalogo_id`, `fecha` (YYYY-MM-DD), `hora` (HH:mm) y `observaciones`. Pedidos, apartados y reservaciones comparten `payment_method`, `payment_status`, `paid_at`, `bank_reference` y `transaction_confirmation`; pagos nuevos empiezan con `payment_status: "pendiente_pago"`, sin fecha, referencia ni confirmación. El endpoint `/client/sync-guest-data` recibe `favoritos: [{id, ...}]` y/o `apartados: [{id, cantidad, ...}]`; es idempotente y no sincroniza ni modifica el carrito del frontend.
 Clientes de prueba del seeder: `clienteA@civicamap.test` y `clienteB@civicamap.test` (contraseña `password123`).
 La colección de Postman está en `postman/CivicaMap_ClientAPI.postman_collection.json`.
 Descripción del mecanismo y cuestionario: `docs/MECANISMO_Y_CUESTIONARIO.md`.
@@ -175,6 +185,7 @@ Todas las respuestas (éxito y error) usan la misma estructura:
 | 413 | Archivo o solicitud demasiado grande |
 | 415 | Tipo de contenido no admitido |
 | 422 | Errores de validación (`errors` contiene el detalle por campo) |
+| 409 | Conflicto de disponibilidad para una reservación |
 | 500 | Error interno (detalle solo en `storage/logs/laravel.log`) |
 
 Los errores que ocurren antes de llegar al controlador (ruta inexistente, método no permitido, solicitud demasiado grande) también se devuelven en JSON, configurado en `bootstrap/app.php`.
