@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Resources\ServicioResource;
 use App\Http\Traits\ApiResponse;
 use App\Models\Servicio;
+use App\Services\CloudinaryService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 use Throwable;
@@ -87,6 +88,43 @@ class ServicioAdminController extends Controller
             );
         } catch (Throwable $e) {
             return $this->serverError($e, 'admin.servicios.update');
+        }
+    }
+
+    // POST /api/v1/admin/servicios/{id}/imagen  (multipart/form-data: imagen)
+    public function imagen(Request $request, CloudinaryService $cloudinary, $id)
+    {
+        if ($invalido = $this->idInvalido($id)) {
+            return $invalido;
+        }
+
+        $servicio = Servicio::find($id);
+        if (! $servicio) {
+            return $this->notFound('El servicio solicitado no existe.');
+        }
+
+        $validator = Validator::make($request->all(), [
+            'imagen' => 'required|file|image|mimes:jpg,jpeg,png,webp|max:4096',
+        ]);
+
+        if ($validator->fails()) {
+            return $this->validationError($validator);
+        }
+
+        if (! CloudinaryService::configured()) {
+            return $this->error('El almacenamiento de imágenes (Cloudinary) no está configurado.', 503);
+        }
+
+        try {
+            $subida = $cloudinary->upload($request->file('imagen'), 'civicamap/servicios');
+            $servicio->update(['imagen_principal' => $subida['url']]);
+
+            return $this->success(
+                'Imagen del servicio actualizada correctamente.',
+                (new ServicioResource($servicio->fresh()))->resolve()
+            );
+        } catch (Throwable $e) {
+            return $this->serverError($e, 'admin.servicios.imagen');
         }
     }
 }

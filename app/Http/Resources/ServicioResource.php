@@ -2,6 +2,7 @@
 
 namespace App\Http\Resources;
 
+use App\Services\CloudinaryService;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -41,7 +42,8 @@ class ServicioResource extends JsonResource
         }
 
         if (filter_var($path, FILTER_VALIDATE_URL)) {
-            return $path;
+            // Imágenes en Cloudinary: se entregan optimizadas (formato y calidad automáticos)
+            return CloudinaryService::transform($path, 'c_limit,w_900,q_auto,f_auto');
         }
 
         $relativePath = preg_replace('#^storage/#i', '', ltrim($path, '/'));

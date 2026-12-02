@@ -21,6 +21,9 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        // Railway/Render terminan TLS en un proxy: confiar en X-Forwarded-* para generar URLs https
+        $middleware->trustProxies(at: '*');
+
         // Alias para restringir rutas según las habilidades (abilities) del token Sanctum
         $middleware->alias([
             'abilities' => CheckAbilities::class,

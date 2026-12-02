@@ -21,11 +21,16 @@ class Usuario extends Authenticatable
         'password',
         'fecha_registro',
         'estado',
+        'google_id',
+        'avatar_url',
+        'avatar_public_id',
     ];
 
     // Nunca se devuelve la contraseña en las respuestas JSON
     protected $hidden = [
         'password',
+        'google_id',
+        'avatar_public_id',
     ];
 
     protected $casts = [

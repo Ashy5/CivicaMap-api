@@ -16,6 +16,7 @@ use App\Http\Controllers\Api\V1\Client\ClientReservacionController;
 use App\Http\Controllers\Api\V1\Client\ClientSolicitudController;
 use App\Http\Controllers\Api\V1\EvidenciaController;
 use App\Http\Controllers\Api\V1\ReporteController;
+use App\Http\Middleware\VerifyRecaptcha;
 use App\Http\Controllers\Api\V1\Staff\PersonalController;
 use Illuminate\Support\Facades\Route;
 
@@ -70,6 +71,9 @@ Route::prefix('v1')->group(function () {
                 ->parameters(['servicios' => 'id'])
                 ->only(['index', 'store', 'update']);
 
+            // Imagen del servicio en Cloudinary (multipart/form-data)
+            Route::post('servicios/{id}/imagen', [ServicioAdminController::class, 'imagen']);
+
             // Reemplazar la imagen de una evidencia (multipart/form-data)
             Route::post('evidencias/{id}/imagen', [EvidenciaController::class, 'reemplazarImagen']);
         });
@@ -77,7 +81,7 @@ Route::prefix('v1')->group(function () {
 
     // Transacciones y consultas por usuario: siempre se valida la propiedad del token.
     Route::middleware('auth:sanctum')->group(function () {
-        Route::post('pagos/procesar', [ClientPagoController::class, 'procesar']);
+        Route::post('pagos/procesar', [ClientPagoController::class, 'procesar'])->middleware(VerifyRecaptcha::class);
         Route::get('pagos/usuario/{id}', [ClientPagoController::class, 'historial']);
         Route::post('pedidos', [ClientPedidoController::class, 'store']);
         Route::get('pedidos/usuario/{id}', [ClientPedidoController::class, 'indexForUser']);
@@ -98,7 +102,8 @@ Route::prefix('v1')->group(function () {
     Route::prefix('client')->group(function () {
 
         // Públicas
-        Route::post('register', [ClientAuthController::class, 'register']);
+        Route::post('register', [ClientAuthController::class, 'register'])->middleware(VerifyRecaptcha::class);
+        Route::post('auth/google', [ClientAuthController::class, 'google'])->middleware('throttle:20,1');
         Route::post('login', [ClientAuthController::class, 'login'])->middleware('throttle:10,1');
         Route::get('catalogo', [ClientCatalogoController::class, 'index']);
         Route::get('catalogo/{id}', [ClientCatalogoController::class, 'show']);
@@ -116,6 +121,8 @@ Route::prefix('v1')->group(function () {
 
             Route::get('perfil', [ClientPerfilController::class, 'show']);
             Route::match(['put', 'patch'], 'perfil', [ClientPerfilController::class, 'update']);
+            Route::post('perfil/avatar', [ClientPerfilController::class, 'avatar']);
+            Route::delete('perfil/avatar', [ClientPerfilController::class, 'eliminarAvatar']);
 
             Route::get('mis-registros', [ClientSolicitudController::class, 'index']);
             Route::post('mis-registros', [ClientSolicitudController::class, 'store']);

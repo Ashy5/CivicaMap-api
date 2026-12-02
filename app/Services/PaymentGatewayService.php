@@ -58,6 +58,7 @@ class PaymentGatewayService
                     'amount' => (int) round((float) $pedido->total * 100),
                     'currency' => 'mxn',
                     'payment_method' => $paymentMethodId,
+                    'payment_method_types' => ['card'],
                     'confirm' => 'true',
                 ]);
         } catch (ConnectionException) {

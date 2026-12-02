@@ -40,4 +40,21 @@ return [
         'stripe_secret' => env('STRIPE_SECRET_KEY'),
     ],
 
+    // Google OAuth 2.0 (Google Identity Services): solo se necesita el Client ID
+    'google' => [
+        'client_id' => env('GOOGLE_CLIENT_ID'),
+    ],
+
+    // Google reCAPTCHA v2 (casilla "No soy un robot")
+    'recaptcha' => [
+        'secret' => env('RECAPTCHA_SECRET_KEY'),
+    ],
+
+    // Cloudinary: almacenamiento y transformación de imágenes
+    'cloudinary' => [
+        'cloud_name' => env('CLOUDINARY_CLOUD_NAME'),
+        'api_key' => env('CLOUDINARY_API_KEY'),
+        'api_secret' => env('CLOUDINARY_API_SECRET'),
+    ],
+
 ];
