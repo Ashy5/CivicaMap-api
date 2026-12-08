@@ -5,4 +5,3 @@ node_modules
 storage/logs/*
 storage/framework/cache/data/*
 .phpunit.result.cache
-bootstrap/cache/*.php
