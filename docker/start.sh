@@ -14,4 +14,5 @@ fi
 php artisan storage:link >/dev/null 2>&1 || true
 
 echo "CivicaMap API escuchando en el puerto ${PORT:-8080}"
-exec php -S 0.0.0.0:"${PORT:-8080}" -t public vendor/laravel/framework/src/Illuminate/Foundation/resources/server.php
+cd public
+exec php -S 0.0.0.0:"${PORT:-8080}" ../vendor/laravel/framework/src/Illuminate/Foundation/resources/server.php
